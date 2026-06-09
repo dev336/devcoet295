@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Regina Rental Assistant</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root{
+      --bg:#f4f1ec;
+      --panel:#fffdf8;
+      --card:#ffffff;
+      --ink:#243026;
+      --muted:#6f776f;
+      --line:#e4ddd1;
+      --sage:#75846f;
+      --sage-dark:#53614e;
+      --sand:#d8cbb8;
+      --cream:#faf7f0;
+      --accent:#9b7e5b;
+      --success:#6f8f72;
+      --shadow:0 14px 35px rgba(39,48,38,.10);
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(117,132,111,.22), transparent 35%),
+        radial-gradient(circle at top right, rgba(155,126,91,.18), transparent 30%),
+        var(--bg);
+      color:var(--ink);
+    }
+    .app{
+      max-width:480px;
+      margin:0 auto;
+      min-height:100vh;
+      background:rgba(250,247,240,.88);
+      box-shadow:0 0 55px rgba(36,48,38,.12);
+      overflow:hidden;
+    }
+    header{
+      padding:30px 20px 24px;
+      background:linear-gradient(135deg,#6f7f68,#9b8b73);
+      color:white;
+      border-bottom-left-radius:34px;
+      border-bottom-right-radius:34px;
+      position:relative;
+      overflow:hidden;
+    }
+    header::after{
+      content:"";
+      position:absolute;
+      right:-50px;
+      top:-50px;
+      width:170px;
+      height:170px;
+      border-radius:50%;
+      background:rgba(255,255,255,.12);
+    }
+    header h1{margin:0;font-size:28px;line-height:1.05;letter-spacing:-.7px}
+    header p{margin:10px 0 0;line-height:1.35;opacity:.92;font-size:15px}
+    .badge{
+      display:inline-flex;
+      gap:7px;
+      align-items:center;
+      margin-top:15px;
+      background:rgba(255,255,255,.18);
+      color:white;
+      padding:8px 12px;
+      border-radius:999px;
+      font-size:12px;
+      font-weight:800;
+      backdrop-filter:blur(6px);
+    }
+    .tabs{
+      display:flex;
+      gap:10px;
+      padding:18px 16px 0;
+    }
+    .tab{
+      flex:1;
+      border:0;
+      border-radius:18px;
+      padding:13px 12px;
+      background:#e5ded2;
+      color:#2d372d;
+      font-weight:900;
+      cursor:pointer;
+      transition:.2s transform,.2s background,.2s color;
+    }
+    .tab:hover{transform:translateY(-1px)}
+    .tab.active{
+      background:var(--sage);
+      color:white;
+      box-shadow:0 10px 22px rgba(83,97,78,.22);
+    }
+    section{display:none;padding:16px;animation:fadeIn .25s ease both}
+    section.active{display:block}
+    .panel{
+      background:rgba(255,253,248,.92);
+      border:1px solid rgba(228,221,209,.8);
+      border-radius:26px;
+      padding:16px;
+      box-shadow:var(--shadow);
+      margin-bottom:16px;
+      backdrop-filter:blur(8px);
+    }
+    label{display:block;font-size:12px;font-weight:900;color:var(--muted);margin:0 0 5px 3px}
+    input,select{
+      width:100%;
+      border:1px solid var(--line);
+      background:#fff;
+      border-radius:16px;
+      padding:13px 14px;
+      margin:5px 0 10px;
+      color:var(--ink);
+      font-size:15px;
+      outline:none;
+      transition:.2s border,.2s box-shadow;
+    }
+    input:focus,select:focus{border-color:var(--sage);box-shadow:0 0 0 4px rgba(117,132,111,.16)}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    button.primary{
+      width:100%;
+      border:0;
+      border-radius:17px;
+      background:var(--sage);
+      color:white;
+      padding:14px 15px;
+      font-weight:950;
+      font-size:15px;
+      cursor:pointer;
+      transition:.2s transform,.2s box-shadow,.2s background;
+      box-shadow:0 10px 22px rgba(83,97,78,.22);
+      position:relative;
+      overflow:hidden;
+    }
+    button.primary:hover{transform:translateY(-1px);background:var(--sage-dark)}
+    button.primary:active{transform:translateY(0) scale(.99)}
+    button.secondary{
+      background:#efe8dc;
+      color:var(--ink);
+      box-shadow:none;
+      margin-top:9px;
+    }
+    button.secondary:hover{background:#e7ddce}
+    .hint{font-size:12px;color:var(--muted);line-height:1.4;margin:10px 2px 0}
+    .mini-status{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background:rgba(255,253,248,.85);
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:10px 12px;
+      margin-bottom:14px;
+      color:var(--muted);
+      font-size:12px;
+      animation:fadeIn .3s ease both;
+    }
+    .status-dot{
+      width:9px;height:9px;border-radius:50%;background:var(--success);
+      box-shadow:0 0 0 4px rgba(111,143,114,.14);
+    }
+    .loading-wrap{
+      display:none;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      padding:18px;
+      color:var(--muted);
+      font-weight:750;
+    }
+    .loading-wrap.active{display:flex}
+    .spinner{
+      width:24px;height:24px;border-radius:50%;
+      border:3px solid #e6ded2;
+      border-top-color:var(--sage);
+      animation:spin .75s linear infinite;
+    }
+    .skeleton{
+      display:none;
+      background:white;
+      border-radius:24px;
+      margin:12px 0;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+    }
+    .skeleton.active{display:block}
+    .shimmer{
+      height:160px;
+      background:linear-gradient(90deg,#eee6da 25%,#f8f3ea 50%,#eee6da 75%);
+      background-size:200% 100%;
+      animation:shimmer 1.1s infinite;
+    }
+    .skeleton-body{padding:14px}
+    .sk-line{height:13px;border-radius:999px;background:#eee6da;margin:10px 0}
+    .card{
+      background:var(--card);
+      border:1px solid rgba(228,221,209,.8);
+      border-radius:26px;
+      margin:14px 0;
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      animation:slideUp .28s ease both;
+      transform-origin:center bottom;
+    }
+    .card img{width:100%;height:176px;object-fit:cover;background:#e7ddce}
+    .body{padding:15px}
+    .price{font-size:22px;font-weight:1000;color:var(--sage-dark)}
+    h3{margin:7px 0 6px;font-size:19px;line-height:1.2}
+    .meta{color:var(--muted);font-size:14px;margin-bottom:8px}
+    .pill{
+      display:inline-block;
+      margin:4px 4px 0 0;
+      padding:7px 10px;
+      border-radius:999px;
+      background:#eff3ec;
+      color:#53614e;
+      font-size:12px;
+      font-weight:850;
+    }
+    .desc{color:#4a544a;line-height:1.43;font-size:14px}
+    .link{
+      display:block;
+      text-align:center;
+      text-decoration:none;
+      background:var(--sage);
+      color:white;
+      border-radius:16px;
+      padding:13px;
+      margin-top:12px;
+      font-weight:950;
+      transition:.2s background,.2s transform;
+    }
+    .link:hover{background:var(--sage-dark);transform:translateY(-1px)}
+    .empty{
+      text-align:center;
+      background:white;
+      padding:26px 16px;
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      color:var(--muted);
+      animation:fadeIn .25s ease both;
+    }
+    .chat-panel{
+      height:calc(100vh - 360px);
+      min-height:360px;
+      overflow:auto;
+      padding:2px 2px 14px;
+      scroll-behavior:smooth;
+    }
+    .bubble{
+      padding:13px 15px;
+      border-radius:20px;
+      margin:10px 0;
+      line-height:1.38;
+      animation:slideUp .24s ease both;
+      font-size:15px;
+    }
+    .bot{
+      background:white;
+      margin-right:38px;
+      box-shadow:0 8px 18px rgba(39,48,38,.08);
+      border:1px solid rgba(228,221,209,.7);
+    }
+    .user{
+      background:#e7efdf;
+      margin-left:58px;
+      border:1px solid #d6e1ce;
+    }
+    .typing{
+      display:flex;
+      width:max-content;
+      gap:5px;
+      align-items:center;
+    }
+    .typing span{
+      width:7px;height:7px;border-radius:50%;background:var(--sage);
+      animation:bounce .9s infinite ease-in-out;
+    }
+    .typing span:nth-child(2){animation-delay:.12s}
+    .typing span:nth-child(3){animation-delay:.24s}
+    .chat-card{
+      display:block;
+      background:#fff;
+      border:1px solid var(--line);
+      border-radius:18px;
+      padding:12px;
+      margin:10px 0 0;
+      text-decoration:none;
+      color:var(--ink);
+      box-shadow:0 7px 16px rgba(39,48,38,.08);
+      transition:.2s transform,.2s border;
+    }
+    .chat-card:hover{transform:translateY(-1px);border-color:var(--sage)}
+    .chat-card strong{display:block;margin-bottom:3px}
+    .chat-card small{color:var(--muted)}
+    .sound-toggle{
+      border:1px solid var(--line);
+      background:white;
+      border-radius:999px;
+      padding:8px 11px;
+      color:var(--muted);
+      font-weight:800;
+      cursor:pointer;
+      font-size:12px;
+    }
+    .chat-top{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:10px;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+    @keyframes slideUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes shimmer{to{background-position:-200% 0}}
+    @keyframes bounce{0%,80%,100%{transform:translateY(0);opacity:.5}40%{transform:translateY(-5px);opacity:1}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>Regina Rental Assistant</h1>
+    <p>Search Regina rentals, compare details, and ask the assistant for matching options.</p>
+    <div class="badge">🏡 Live search ready</div>
+  </header>
+
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('search', this)">Search</button>
+    <button class="tab" onclick="switchTab('ai', this)">Assistant</button>
+  </div>
+
+  <section id="search" class="active">
+    <div class="panel">
+      <label for="q">Search</label>
+      <input id="q" placeholder="Try: Avana, downtown, parking, east Regina">
+      <div class="row">
+        <div>
+          <label for="maxPrice">Max Rent</label>
+          <input id="maxPrice" type="number" placeholder="1600">
+        </div>
+        <div>
+          <label for="beds">Bedrooms</label>
+          <select id="beds">
+            <option value="">Any</option>
+            <option value="0">Bachelor</option>
+            <option value="1">1 Bed</option>
+            <option value="2">2 Bed</option>
+            <option value="3">3 Bed</option>
+          </select>
+        </div>
+      </div>
+      <button class="primary" onclick="liveSearch(false)">Search Properties</button>
+      <button class="primary secondary" onclick="liveSearch(true)">Refresh Results</button>
+    </div>
+
+    <div id="status"></div>
+
+    <div class="loading-wrap" id="loading">
+      <div class="spinner"></div>
+      <div>Finding rentals...</div>
+    </div>
+
+    <div class="skeleton" id="skeleton">
+      <div class="shimmer"></div>
+      <div class="skeleton-body">
+        <div class="sk-line" style="width:45%"></div>
+        <div class="sk-line" style="width:70%"></div>
+        <div class="sk-line" style="width:55%"></div>
+      </div>
+    </div>
+
+    <div id="results"></div>
+  </section>
+
+  <section id="ai">
+    <div class="panel">
+      <div class="chat-top">
+        <label style="margin:0">Rental Assistant</label>
+        <button class="sound-toggle" onclick="toggleSound()" id="soundBtn">Sound: On</button>
+      </div>
+      <input id="question" placeholder="Ask: find 2 bedrooms under $1600">
+      <button class="primary" onclick="askLiveAI()">Ask Assistant</button>
+      <p class="hint">The assistant suggests matches and gives clickable property cards.</p>
+    </div>
+
+    <div class="chat-panel" id="chat">
+      <div class="bubble bot">Tell me what you need. Example: “2 bedrooms with parking under $1600”.</div>
+    </div>
+  </section>
+</div>
+
+<script>
+let soundOn = true;
+
+function switchTab(id, btn){
+  document.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+function toggleSound(){
+  soundOn = !soundOn;
+  document.getElementById('soundBtn').textContent = soundOn ? 'Sound: On' : 'Sound: Off';
+}
+
+function notifySound(){
+  if(!soundOn) return;
+  try{
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(660, ctx.currentTime);
+    gain.gain.setValueAtTime(0.0001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.18);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.2);
+  }catch(e){}
+}
+
+async function fetchWithTimeout(url, options={}, timeout=15000){
+  const controller = new AbortController();
+  const id = setTimeout(()=>controller.abort(), timeout);
+  try{
+    const res = await fetch(url, {...options, signal: controller.signal});
+    clearTimeout(id);
+    return res;
+  }catch(e){
+    clearTimeout(id);
+    throw e;
+  }
+}
+
+function params(force=false){
+  const p = new URLSearchParams();
+  const q = document.getElementById('q').value.trim();
+  const max = document.getElementById('maxPrice').value.trim();
+  const beds = document.getElementById('beds').value;
+  if(q) p.set('q', q);
+  if(max) p.set('max_price', max);
+  if(beds) p.set('bedrooms', beds);
+  if(force) p.set('force', 'true');
+  return p;
+}
+
+function statusBar(data){
+  const count = data.count || 0;
+  return `<div class="mini-status">
+    <div style="display:flex;align-items:center;gap:8px"><span class="status-dot"></span><span>${count} result${count===1?'':'s'} found</span></div>
+    <span>${data.cache_hit ? 'Cached' : 'Updated now'}</span>
+  </div>`;
+}
+
+function propertyCard(p){
+  const price = p.price_display || (p.rent_price ? '$' + p.rent_price + '/month' : 'See original listing');
+  return `<article class="card">
+    <img src="${p.image_url}" alt="${p.title}" onerror="this.style.display='none'">
+    <div class="body">
+      <div class="price">${price}</div>
+      <h3>${p.title}</h3>
+      <div class="meta">${p.source_type === 'marketplace_portal' ? p.location + ' • marketplace portal' : p.location + ' • ' + p.bedrooms + ' bed • ' + p.bathrooms + ' bath'}</div>
+      <span class="pill">${p.company_name}</span>
+      <span class="pill">${p.parking}</span>
+      <span class="pill">${p.pet_policy}</span>
+      <p class="desc">${p.description || 'Open details to confirm current availability.'}</p>
+      <a class="link" href="/property-detail/${p.id}">View More</a>
+    </div>
+  </article>`;
+}
+
+function emptyState(){
+  return `<div class="empty">
+    <strong>No matches found</strong>
+    <p>Try a broader search like “Avana”, “2 bedrooms”, or “downtown”.</p>
+  </div>`;
+}
+
+function showLoading(show){
+  document.getElementById('loading').classList.toggle('active', show);
+  document.getElementById('skeleton').classList.toggle('active', show);
+}
+
+async function liveSearch(force=false){
+  showLoading(true);
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('status').innerHTML = '';
+  try{
+    const res = await fetchWithTimeout('/api/live-search?' + params(force).toString(), {}, 15000);
+    const data = await res.json();
+    showLoading(false);
+    document.getElementById('status').innerHTML = statusBar(data);
+    document.getElementById('results').innerHTML = data.results && data.results.length ? data.results.map(propertyCard).join('') : emptyState();
+    setTimeout(()=>document.getElementById('results').scrollIntoView({behavior:'smooth', block:'start'}), 100);
+  }catch(e){
+    showLoading(false);
+    document.getElementById('results').innerHTML = `<div class="empty"><strong>Search took too long</strong><p>Restart Flask or click Refresh Results.</p></div>`;
+  }
+}
+
+function scrollChat(){
+  const chat = document.getElementById('chat');
+  setTimeout(()=>chat.scrollTop = chat.scrollHeight, 80);
+}
+
+function typingBubble(){
+  return `<div class="bubble bot" id="thinking"><div class="typing"><span></span><span></span><span></span></div></div>`;
+}
+
+function chatCards(matches){
+  if(!matches || !matches.length) return '';
+  return matches.map(p=>{
+    const price = p.price_display || (p.rent_price ? '$' + p.rent_price + '/month' : 'See original listing');
+    return `<a class="chat-card" href="/property-detail/${p.id}">
+      <strong>${p.title}</strong>
+      <small>${p.company_name} • ${price} • ${p.bedrooms} bed</small>
+    </a>`;
+  }).join('');
+}
+
+function cleanAnswer(text){
+  return (text || 'I found some matching rentals.').replace(/\n/g, '<br>');
+}
+
+async function askLiveAI(){
+  const input = document.getElementById('question');
+  const q = input.value.trim();
+  if(!q) return;
+
+  const chat = document.getElementById('chat');
+  chat.innerHTML += `<div class="bubble user">${q}</div>`;
+  chat.innerHTML += typingBubble();
+  input.value = '';
+  scrollChat();
+
+  try{
+    const res = await fetchWithTimeout('/api/live-chat', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({question:q, force:false})
+    }, 18000);
+    const data = await res.json();
+    const thinking = document.getElementById('thinking');
+    if(thinking) thinking.remove();
+
+    const answer = data.assistant ? data.assistant.answer : 'I found some rentals.';
+    const matches = data.assistant ? data.assistant.matches : [];
+    chat.innerHTML += `<div class="bubble bot">${cleanAnswer(answer)}${chatCards(matches)}</div>`;
+
+    if(data.live_search){
+      document.getElementById('status').innerHTML = statusBar(data.live_search);
+      const list = matches && matches.length ? matches : data.live_search.results;
+      document.getElementById('results').innerHTML = list && list.length ? list.map(propertyCard).join('') : emptyState();
+    }
+
+    notifySound();
+    scrollChat();
+  }catch(e){
+    const thinking = document.getElementById('thinking');
+    if(thinking) thinking.remove();
+    chat.innerHTML += `<div class="bubble bot">I could not complete that request. Try a shorter search like “2 bedrooms” or “Avana”.</div>`;
+    scrollChat();
+  }
+}
+
+document.getElementById('question').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') askLiveAI();
+});
+document.getElementById('q').addEventListener('keydown', e=>{
+  if(e.key === 'Enter') liveSearch(false);
+});
+
+liveSearch(false);
+</script>
+</body>
+</html>

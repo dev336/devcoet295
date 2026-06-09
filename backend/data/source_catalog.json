@@ -1,0 +1,47 @@
+[
+  {
+    "company": "Mainstreet Equity",
+    "url": "https://www.mainst.biz/apartments/regina",
+    "type": "company"
+  },
+  {
+    "company": "Avenue Living",
+    "url": "https://www.avenueliving.ca/residential/cities/regina",
+    "type": "company"
+  },
+  {
+    "company": "Avana Rentals",
+    "url": "https://avanarentals.com/regina/",
+    "type": "company"
+  },
+  {
+    "company": "Boardwalk",
+    "url": "https://www.bwalk.com/en-ca/apartments-for-rent-in-regina",
+    "type": "company"
+  },
+  {
+    "company": "Broadstreet Properties",
+    "url": "https://www.broadstreet.ca/provinces/saskatchewan/regina",
+    "type": "company"
+  },
+  {
+    "company": "Deveraux Apartment Communities",
+    "url": "https://apartments.deveraux.ca/",
+    "type": "company"
+  },
+  {
+    "company": "Rentals.ca",
+    "url": "https://rentals.ca/regina",
+    "type": "marketplace"
+  },
+  {
+    "company": "RentFaster",
+    "url": "https://www.rentfaster.ca/sk/regina/",
+    "type": "marketplace"
+  },
+  {
+    "company": "Kijiji Regina Rentals",
+    "url": "https://www.kijiji.ca/b-apartments-condos/regina/c37l1700196",
+    "type": "marketplace"
+  }
+]
